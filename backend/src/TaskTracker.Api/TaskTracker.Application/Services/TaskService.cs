@@ -6,7 +6,6 @@ using System.Threading.Tasks;
 using TaskTracker.Application.DTOs.Tasks;
 using TaskTracker.Application.Interfaces;
 using TaskTracker.Domain.Entities;
-using TaskTracker.Domain.Enums;
 using TaskStatus = TaskTracker.Domain.Enums.TaskStatus;
 
 namespace TaskTracker.Application.Services
@@ -21,11 +20,11 @@ namespace TaskTracker.Application.Services
             {
                 Id = task.Id,
                 Title = task.Title,
-                Description=task.Descripiton,
+                Description=task.Description,
                 Status=task.Status,
                 Priority=task.Priority,
                 DueDate=task.DueDate,
-                CreatedAt=task.CreateAt,
+                CreatedAt=task.CreatedAt,
                 UpdatedAt=task.UpdatedAt
             };
         }
@@ -44,9 +43,11 @@ namespace TaskTracker.Application.Services
             var task = new TaskItem
             {
                 Title = request.Title,
-                Descripiton = request.Description,
+                Description = request.Description,
                 Priority = request.Priority,
-                DueDate = request.DueDate
+                DueDate = request.DueDate,
+                Status=TaskStatus.Pending,
+                CreatedAt=DateTime.UtcNow
             };
 
             await _repository.AddAsync(task);
@@ -59,12 +60,13 @@ namespace TaskTracker.Application.Services
             if (task == null) return null;
 
             task.Title = request.Title;
-            task.Descripiton = request.Description;
+            task.Description = request.Description;
             task.Status = request.Status;
             task.Priority = request.Priority;
             task.DueDate = request.DueDate;
             task.UpdatedAt = DateTime.UtcNow;
 
+            await _repository.UpdateAsync(task);
             return MapToResponse(task);
         }
 
