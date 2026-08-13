@@ -10,7 +10,7 @@ namespace TaskTracker.Application.DTOs.Tasks
 {
     public class TaskResponse
     {
-        public int id { get;set; }
+        public int Id { get;set; }
         public string Title { get; set; } = string.Empty;
         public string? Description { get; set; }
         public TaskStatus Status { get; set; }

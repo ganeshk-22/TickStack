@@ -12,9 +12,9 @@ namespace TaskTracker.Application.Interfaces
     public interface ITaskService
     {
         Task<IEnumerable<TaskResponse>> GetAllAsync();
-        Task<TaskResponse> GetByIdAsync(int id);
+        Task<TaskResponse?> GetByIdAsync(int id);
         Task<TaskResponse> CreateAsync(CreateTaskRequest request);
-        Task<TaskResponse> UpdateAsync(int id, UpdateTaskRequest task);
+        Task<TaskResponse?> UpdateAsync(int id, UpdateTaskRequest task);
         Task<bool> DeleteAsync(int id);
         Task<bool> CompleteAsync(int id);
     }
