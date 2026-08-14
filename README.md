@@ -63,12 +63,12 @@ The application is deployed to Microsoft Azure using:
 
 ```
 Architecture Flow
-1.Code changes are pushed to the GitHub repository.
-2.GitHub Actions automatically restores, builds, publishes, and deploys the API.
-3.The ASP.NET Core API runs on Azure App Service.
-4.Entity Framework Core communicates with Azure SQL Database.
-5.Application logging is implemented using ILogger.
-6.Application Insights collects application telemetry, traces, requests, and exceptions.
+- 1.Code changes are pushed to the GitHub repository.
+- 2.GitHub Actions automatically restores, builds, publishes, and deploys the API.
+- 3.The ASP.NET Core API runs on Azure App Service.
+- 4.Entity Framework Core communicates with Azure SQL Database.
+- 5.Application logging is implemented using ILogger.
+- 6.Application Insights collects application telemetry, traces, requests, and exceptions.
 
 ## Tech Stack
 
