@@ -61,6 +61,7 @@ The application is deployed to Microsoft Azure using:
                            │
                        .NET API
 
+```
 Architecture Flow
 1.Code changes are pushed to the GitHub repository.
 2.GitHub Actions automatically restores, builds, publishes, and deploys the API.
@@ -68,7 +69,6 @@ Architecture Flow
 4.Entity Framework Core communicates with Azure SQL Database.
 5.Application logging is implemented using ILogger.
 6.Application Insights collects application telemetry, traces, requests, and exceptions.
-```
 
 ## Tech Stack
 
@@ -134,9 +134,9 @@ TickStack/
 └── README.md
 ```
 
-```text
 ## API Endpoints
 
+```text
 GET     /api/Tasks
 GET     /api/Tasks/{id}
 POST    /api/Tasks
