@@ -67,7 +67,7 @@ namespace TaskTracker.Application.Services
 
             await _repository.AddAsync(task);
 
-            _logger.LogInformation("Task created successfully with Id {TaskId}",task.Id);
+            _logger.LogInformation("Task {TaskId} created successfully", task.Id);
             return MapToResponse(task);
         }
 
