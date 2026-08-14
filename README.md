@@ -68,7 +68,7 @@ Architecture Flow
 4.Entity Framework Core communicates with Azure SQL Database.
 5.Application logging is implemented using ILogger.
 6.Application Insights collects application telemetry, traces, requests, and exceptions.
-
+```
 
 ## Tech Stack
 
@@ -132,6 +132,7 @@ TickStack/
 │
 ├── .gitignore
 └── README.md
+```
 
 ```text
 ## API Endpoints
@@ -141,4 +142,5 @@ GET     /api/Tasks/{id}
 POST    /api/Tasks
 PUT     /api/Tasks/{id}
 DELETE  /api/Tasks/{id}
-PATCH   /api/Tasks/{id}/complete
+PATCH   /api/Tasks/{id}/complete]
+```
