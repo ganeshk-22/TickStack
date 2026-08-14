@@ -4,6 +4,7 @@ using TaskTracker.Application.Interfaces;
 using TaskTracker.Infrastructure.Persistence;
 using TaskTracker.Infrastructure.Repositories;
 using TaskTracker.Application.Services;
+using TaskTracker.Api.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,12 +22,14 @@ builder.Services.AddScoped<ITaskService, TaskService>();
 
 var app = builder.Build();
 
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+
 
 app.UseHttpsRedirection();
 

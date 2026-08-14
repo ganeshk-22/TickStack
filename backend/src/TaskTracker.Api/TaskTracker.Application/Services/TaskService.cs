@@ -7,13 +7,18 @@ using TaskTracker.Application.DTOs.Tasks;
 using TaskTracker.Application.Interfaces;
 using TaskTracker.Domain.Entities;
 using TaskStatus = TaskTracker.Domain.Enums.TaskStatus;
+using Microsoft.Extensions.Logging;
 
 namespace TaskTracker.Application.Services
 {
     public class TaskService: ITaskService
     {
         private readonly ITaskRepository _repository;
-        public TaskService(ITaskRepository repository) { _repository = repository; }
+        private readonly ILogger<TaskService> _logger;
+        public TaskService(ITaskRepository repository,ILogger<TaskService> logger) {
+            _repository = repository;
+            _logger = logger;
+        }
 
         public TaskResponse MapToResponse(TaskItem task) {
             return new TaskResponse
@@ -35,11 +40,21 @@ namespace TaskTracker.Application.Services
         }
 
         public async Task<TaskResponse> GetByIdAsync(int id) {
+            _logger.LogInformation("Fetching task with Id {TaskId}",id);
+
             var task = await _repository.GetByIdAsync(id);
-            return task ==null?null:MapToResponse(task);
+            if (task == null)
+            {
+                _logger.LogWarning("Task with Id {TaskId} was not found",id);
+                return null;
+            }
+
+            return MapToResponse(task);
         } 
 
         public async Task<TaskResponse> CreateAsync(CreateTaskRequest request) {
+
+            _logger.LogInformation("Creating task with title {Title}", request.Title);
             var task = new TaskItem
             {
                 Title = request.Title,
@@ -51,13 +66,20 @@ namespace TaskTracker.Application.Services
             };
 
             await _repository.AddAsync(task);
+
+            _logger.LogInformation("Task created successfully with Id {TaskId}",task.Id);
             return MapToResponse(task);
         }
 
         public async Task<TaskResponse?> UpdateAsync(int id, UpdateTaskRequest request) {
+            _logger.LogInformation("Updating task with Id {TaskId}",id);
             var task = await _repository.GetByIdAsync(id);
 
-            if (task == null) return null;
+            if (task == null)
+            {
+                _logger.LogWarning("Cannot update task. Task with Id {TaskId} was not found",id);
+                return null;
+            }
 
             task.Title = request.Title;
             task.Description = request.Description;
@@ -67,25 +89,40 @@ namespace TaskTracker.Application.Services
             task.UpdatedAt = DateTime.UtcNow;
 
             await _repository.UpdateAsync(task);
+            _logger.LogInformation("Task with Id {TaskId} updated successfully", id);
+
             return MapToResponse(task);
         }
 
         public async Task<bool> DeleteAsync(int id) {
+            _logger.LogInformation("Deleting task with Id {TaskId}",id);
+
             var task = await _repository.GetByIdAsync(id);
-            if (task == null) return false;
+            if (task == null)
+            {
+                _logger.LogWarning("Cannot delete task. Task with Id {TaskId} was not found",id);
+                return false;
+            }
 
             await _repository.DeleteAsync(task);
+            _logger.LogInformation("Task with Id {TaskId} deleted successfully",id);
             return true;
         }
 
         public async Task<bool> CompleteAsync(int id) {
+            _logger.LogInformation("Completing task with Id {TaskId}",id);
             var task = await _repository.GetByIdAsync(id);
-            if (task == null) return false;
+            if (task == null)
+            {
+                _logger.LogWarning("Cannot complete task. Task with Id {TaskId} was not found",id);
+                return false;
+            }
 
             task.Status = TaskStatus.Completed;
             task.UpdatedAt = DateTime.UtcNow;
 
             await _repository.UpdateAsync(task);
+            _logger.LogInformation("Task with Id {TaskId} marked as completed",id);
             return true;
         }
     }
