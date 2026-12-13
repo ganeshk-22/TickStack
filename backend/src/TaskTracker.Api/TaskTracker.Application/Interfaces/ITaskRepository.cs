@@ -1,18 +1,30 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using TaskTracker.Domain.Entities;
+﻿using TaskTracker.Domain.Entities;
 
-namespace TaskTracker.Application.Interfaces
+namespace TaskTracker.Application.Interfaces;
+
+public interface ITaskRepository
 {
-    public interface ITaskRepository
-    {
-        Task<IEnumerable<TaskItem>> GetAllAsync();
-        Task<TaskItem?> GetByIdAsync(int id);
-        Task<TaskItem> AddAsync(TaskItem task);
-        Task UpdateAsync(TaskItem task);
-        Task DeleteAsync(TaskItem task);
-    }
+    Task<IEnumerable<TaskItem>> GetAllAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default);
+
+    Task<TaskItem?> GetByIdAsync(
+        Guid userId,
+        int id,
+        CancellationToken cancellationToken = default);
+
+    Task<TaskItem> AddAsync(
+        Guid userId,
+        TaskItem task,
+        CancellationToken cancellationToken = default);
+
+    Task UpdateAsync(
+        Guid userId,
+        TaskItem task,
+        CancellationToken cancellationToken = default);
+
+    Task DeleteAsync(
+        Guid userId,
+        TaskItem task,
+        CancellationToken cancellationToken = default);
 }

@@ -361,3 +361,12 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+/__blobstorage__
+/backend/src/TaskTracker.Api/dotnet-tools.json
+
+# Azurite local storage
+/__azurite_db_*.json
+/__blobstorage__/
+/__queuestorage__/
+/__tablestorage__/
+/AzuriteConfig

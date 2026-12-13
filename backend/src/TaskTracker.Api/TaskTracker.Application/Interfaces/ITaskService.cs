@@ -1,21 +1,35 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using TaskTracker.Application.DTOs.Tasks;
-using TaskTracker.Domain.Entities;
+﻿using TaskTracker.Application.DTOs.Tasks;
 
-namespace TaskTracker.Application.Interfaces
+namespace TaskTracker.Application.Interfaces;
+
+public interface ITaskService
 {
-    public interface ITaskService
-    {
-        Task<IEnumerable<TaskResponse>> GetAllAsync();
-        Task<TaskResponse?> GetByIdAsync(int id);
-        Task<TaskResponse> CreateAsync(CreateTaskRequest request);
-        Task<TaskResponse?> UpdateAsync(int id, UpdateTaskRequest request);
-        Task<bool> DeleteAsync(int id);
-        Task<bool> CompleteAsync(int id);
-    }
+    Task<IEnumerable<TaskResponse>> GetAllAsync(
+        Guid userId, CancellationToken cancellationToken = default);
+
+    Task<TaskResponse?> GetByIdAsync(
+        Guid userId,
+        int id,
+        CancellationToken cancellationToken = default);
+
+    Task<TaskResponse> CreateAsync(
+        Guid userId,
+        CreateTaskRequest request,
+        CancellationToken cancellationToken = default);
+
+    Task<TaskResponse?> UpdateAsync(
+        Guid userId,
+        int id,
+        UpdateTaskRequest request,
+        CancellationToken cancellationToken = default);
+
+    Task<bool> DeleteAsync(
+        Guid userId,
+        int id,
+        CancellationToken cancellationToken = default);
+
+    Task<bool> CompleteAsync(
+        Guid userId,
+        int id,
+        CancellationToken cancellationToken = default);
 }

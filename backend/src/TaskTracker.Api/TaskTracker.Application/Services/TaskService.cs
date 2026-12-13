@@ -1,129 +1,183 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Microsoft.Extensions.Logging;
 using TaskTracker.Application.DTOs.Tasks;
 using TaskTracker.Application.Interfaces;
 using TaskTracker.Domain.Entities;
 using TaskStatus = TaskTracker.Domain.Enums.TaskStatus;
-using Microsoft.Extensions.Logging;
 
-namespace TaskTracker.Application.Services
+namespace TaskTracker.Application.Services;
+
+public class TaskService : ITaskService
 {
-    public class TaskService: ITaskService
+    private readonly ITaskRepository _repository;
+    private readonly ILogger<TaskService> _logger;
+
+    public TaskService(
+        ITaskRepository repository,
+        ILogger<TaskService> logger)
     {
-        private readonly ITaskRepository _repository;
-        private readonly ILogger<TaskService> _logger;
-        public TaskService(ITaskRepository repository,ILogger<TaskService> logger) {
-            _repository = repository;
-            _logger = logger;
-        }
+        _repository = repository;
+        _logger = logger;
+    }
 
-        public TaskResponse MapToResponse(TaskItem task) {
-            return new TaskResponse
-            {
-                Id = task.Id,
-                Title = task.Title,
-                Description=task.Description,
-                Status=task.Status,
-                Priority=task.Priority,
-                DueDate=task.DueDate,
-                CreatedAt=task.CreatedAt,
-                UpdatedAt=task.UpdatedAt
-            };
-        }
-        public async Task<IEnumerable<TaskResponse>> GetAllAsync()
+    public async Task<IEnumerable<TaskResponse>> GetAllAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default)
+    {
+        var tasks = await _repository.GetAllAsync(
+            userId,
+            cancellationToken);
+
+        return tasks.Select(MapToResponse);
+    }
+
+    public async Task<TaskResponse?> GetByIdAsync(
+        Guid userId,
+        int id,
+        CancellationToken cancellationToken = default)
+    {
+        _logger.LogInformation(
+            "Fetching task {TaskId} for user {UserId}",
+            id,
+            userId);
+
+        var task = await _repository.GetByIdAsync(
+            userId,
+            id,
+            cancellationToken);
+
+        if (task is null)
         {
-            var tasks = await _repository.GetAllAsync();
-            return tasks.Select(MapToResponse);
+            _logger.LogWarning(
+                "Task {TaskId} was not found for user {UserId}",
+                id,
+                userId);
+
+            return null;
         }
 
-        public async Task<TaskResponse> GetByIdAsync(int id) {
-            _logger.LogInformation("Fetching task with Id {TaskId}",id);
+        return MapToResponse(task);
+    }
 
-            var task = await _repository.GetByIdAsync(id);
-            if (task == null)
-            {
-                _logger.LogWarning("Task with Id {TaskId} was not found",id);
-                return null;
-            }
+    public async Task<TaskResponse> CreateAsync(
+        Guid userId,
+        CreateTaskRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        _logger.LogInformation(
+            "Creating task for user {UserId}",
+            userId);
 
-            return MapToResponse(task);
-        } 
+        var task = new TaskItem
+        {
+            UserId = userId,
+            Title = request.Title,
+            Description = request.Description,
+            Priority = request.Priority,
+            DueDate = request.DueDate,
+            Status = TaskStatus.Pending,
+            CreatedAt = DateTime.UtcNow
+        };
 
-        public async Task<TaskResponse> CreateAsync(CreateTaskRequest request) {
+        await _repository.AddAsync(
+            userId,
+            task,
+            cancellationToken);
 
-            _logger.LogInformation("Creating task with title {Title}", request.Title);
-            var task = new TaskItem
-            {
-                Title = request.Title,
-                Description = request.Description,
-                Priority = request.Priority,
-                DueDate = request.DueDate,
-                Status=TaskStatus.Pending,
-                CreatedAt=DateTime.UtcNow
-            };
+        return MapToResponse(task);
+    }
 
-            await _repository.AddAsync(task);
+    public async Task<TaskResponse?> UpdateAsync(
+        Guid userId,
+        int id,
+        UpdateTaskRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var task = await _repository.GetByIdAsync(
+            userId,
+            id,
+            cancellationToken);
 
-            _logger.LogInformation("Task {TaskId} created successfully", task.Id);
-            return MapToResponse(task);
+        if (task is null)
+        {
+            return null;
         }
 
-        public async Task<TaskResponse?> UpdateAsync(int id, UpdateTaskRequest request) {
-            _logger.LogInformation("Updating task with Id {TaskId}",id);
-            var task = await _repository.GetByIdAsync(id);
+        task.Title = request.Title;
+        task.Description = request.Description;
+        task.Status = request.Status;
+        task.Priority = request.Priority;
+        task.DueDate = request.DueDate;
+        task.UpdatedAt = DateTime.UtcNow;
 
-            if (task == null)
-            {
-                _logger.LogWarning("Cannot update task. Task with Id {TaskId} was not found",id);
-                return null;
-            }
+        await _repository.UpdateAsync(
+            userId,
+            task,
+            cancellationToken);
 
-            task.Title = request.Title;
-            task.Description = request.Description;
-            task.Status = request.Status;
-            task.Priority = request.Priority;
-            task.DueDate = request.DueDate;
-            task.UpdatedAt = DateTime.UtcNow;
+        return MapToResponse(task);
+    }
 
-            await _repository.UpdateAsync(task);
-            _logger.LogInformation("Task with Id {TaskId} updated successfully", id);
+    public async Task<bool> DeleteAsync(
+        Guid userId,
+        int id,
+        CancellationToken cancellationToken = default)
+    {
+        var task = await _repository.GetByIdAsync(
+            userId,
+            id,
+            cancellationToken);
 
-            return MapToResponse(task);
+        if (task is null)
+        {
+            return false;
         }
 
-        public async Task<bool> DeleteAsync(int id) {
-            _logger.LogInformation("Deleting task with Id {TaskId}",id);
+        await _repository.DeleteAsync(
+            userId,
+            task,
+            cancellationToken);
 
-            var task = await _repository.GetByIdAsync(id);
-            if (task == null)
-            {
-                _logger.LogWarning("Cannot delete task. Task with Id {TaskId} was not found",id);
-                return false;
-            }
+        return true;
+    }
 
-            await _repository.DeleteAsync(task);
-            _logger.LogInformation("Task with Id {TaskId} deleted successfully",id);
-            return true;
+    public async Task<bool> CompleteAsync(
+        Guid userId,
+        int id,
+        CancellationToken cancellationToken = default)
+    {
+        var task = await _repository.GetByIdAsync(
+            userId,
+            id,
+            cancellationToken);
+
+        if (task is null)
+        {
+            return false;
         }
 
-        public async Task<bool> CompleteAsync(int id) {
-            _logger.LogInformation("Completing task with Id {TaskId}",id);
-            var task = await _repository.GetByIdAsync(id);
-            if (task == null)
-            {
-                _logger.LogWarning("Cannot complete task. Task with Id {TaskId} was not found",id);
-                return false;
-            }
+        task.Status = TaskStatus.Completed;
+        task.UpdatedAt = DateTime.UtcNow;
 
-            task.Status = TaskStatus.Completed;
-            task.UpdatedAt = DateTime.UtcNow;
+        await _repository.UpdateAsync(
+            userId,
+            task,
+            cancellationToken);
 
-            await _repository.UpdateAsync(task);
-            _logger.LogInformation("Task with Id {TaskId} marked as completed",id);
-            return true;
-        }
+        return true;
+    }
+
+    private static TaskResponse MapToResponse(TaskItem task)
+    {
+        return new TaskResponse
+        {
+            Id = task.Id,
+            Title = task.Title,
+            Description = task.Description,
+            Status = task.Status,
+            Priority = task.Priority,
+            DueDate = task.DueDate,
+            CreatedAt = task.CreatedAt,
+            UpdatedAt = task.UpdatedAt
+        };
     }
 }
